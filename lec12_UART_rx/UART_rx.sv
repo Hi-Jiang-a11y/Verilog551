@@ -59,10 +59,10 @@ module UART_rx (
     logic shift;
     always_ff @(posedge clk, negedge rst_n) begin
         if (!rst_n)
-            baud_cnt <= 13'd5208;
+            baud_cnt <= 13'd5207;
         else begin
             if (start | shift)
-                baud_cnt <= (start) ? 2604 : 5208;
+                baud_cnt <= (start) ? 13'd2603 : 13'd5207;
             else if (receiving)
                 baud_cnt <= baud_cnt - 1;
         end
@@ -78,7 +78,7 @@ module UART_rx (
             if (start)
                 bit_cnt <= 4'd0;
             else if (shift)
-                bit_cnt = bit_cnt + 1;
+                bit_cnt <= bit_cnt + 1;
         end
     end
     assign finished = (bit_cnt == 4'd10);
