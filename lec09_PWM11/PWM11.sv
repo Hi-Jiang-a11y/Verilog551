@@ -21,8 +21,25 @@ module PWM11 (
     logic [11:0] duty_plus_nonoverlap;
     assign duty_plus_nonoverlap = duty + NONOVERLAP;
 
-    assign PWM1 = rst_n && (cnt >= NONOVERLAP) && (cnt < duty);
-    assign PWM2 = rst_n && (cnt >= duty_plus_nonoverlap);
+    // PWM1: set when cnt >= NONOVERLAP, reset when cnt >= duty (reset wins)
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            PWM1 <= 1'b0;
+        else if (cnt >= duty)
+            PWM1 <= 1'b0;
+        else if (cnt >= NONOVERLAP)
+            PWM1 <= 1'b1;
+    end
+
+    // PWM2: set when cnt >= duty + NONOVERLAP, reset when cnt == 2047 (reset wins)
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            PWM2 <= 1'b0;
+        else if (&cnt)
+            PWM2 <= 1'b0;
+        else if (cnt >= duty_plus_nonoverlap)
+            PWM2 <= 1'b1;
+    end
 
     // Synchronization point
     assign PWM_synch = ~(|cnt);
